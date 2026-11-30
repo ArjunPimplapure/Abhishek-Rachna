@@ -48,8 +48,12 @@ export function CountdownScratchCard() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const foilCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const sparkleCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
   const isDrawingRef = useRef(false);
   const isRevealedRef = useRef(false);
+  const hasScratchedRef = useRef(false);
+  const lastSizeRef = useRef({ width: 0, height: 0 });
+  const strokeTickRef = useRef(0);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const sparksRef = useRef<Spark[]>([]);
   const rafRef = useRef<number | null>(null);
@@ -66,8 +70,8 @@ export function CountdownScratchCard() {
     return () => window.clearInterval(interval);
   }, []);
 
-  // Paint brushed metallic antique-gold scratch surface at exact container dimensions
-  const paintFoil = useCallback(() => {
+  // Paint brushed metallic antique-gold scratch surface
+  const paintFoil = useCallback((force = false) => {
     const container = containerRef.current;
     const canvas = foilCanvasRef.current;
     const sparkleCanvas = sparkleCanvasRef.current;
@@ -76,6 +80,21 @@ export function CountdownScratchCard() {
     const width = Math.max(240, Math.round(container.clientWidth));
     const height = Math.max(180, Math.round(container.clientHeight));
 
+    if (
+      !force &&
+      hasScratchedRef.current &&
+      Math.abs(lastSizeRef.current.width - width) < 4 &&
+      Math.abs(lastSizeRef.current.height - height) < 4
+    ) {
+      return;
+    }
+
+    if (!force && hasScratchedRef.current) {
+      // Do not erase user scratches if they already started scratching
+      return;
+    }
+
+    lastSizeRef.current = { width, height };
     canvas.width = width;
     canvas.height = height;
     sparkleCanvas.width = width;
@@ -124,21 +143,21 @@ export function CountdownScratchCard() {
     ctx.fillText('Rub gently with finger or cursor', width / 2, height / 2 + 18);
   }, []);
 
-  // Re-paint foil cleanly if container resizes before scratching starts
+  // Initialize foil and observe size changes ONLY before scratching begins
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    paintFoil();
+    paintFoil(true);
 
     const observer = new ResizeObserver(() => {
-      if (!isRevealedRef.current && scratchPercent === 0) {
-        paintFoil();
+      if (!isRevealedRef.current && !hasScratchedRef.current) {
+        paintFoil(false);
       }
     });
     observer.observe(container);
     return () => observer.disconnect();
-  }, [paintFoil, scratchPercent]);
+  }, [paintFoil]);
 
   // Sparkle particle loop
   const runSparkles = useCallback(() => {
@@ -209,10 +228,10 @@ export function CountdownScratchCard() {
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     let cleared = 0;
     let total = 0;
-    const stride = 24;
+    const stride = 28;
     for (let i = 3; i < pixels.length; i += 4 * stride) {
       total++;
-      if (pixels[i] < 40) cleared++;
+      if (pixels[i] < 48) cleared++;
     }
     return total > 0 ? Math.round((cleared / total) * 100) : 0;
   }, []);
@@ -227,6 +246,7 @@ export function CountdownScratchCard() {
       const rect = canvas.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
 
+      hasScratchedRef.current = true;
       const scaleX = canvas.width / rect.width;
       const scaleY = canvas.height / rect.height;
       const x = (clientX - rect.left) * scaleX;
@@ -236,7 +256,7 @@ export function CountdownScratchCard() {
       ctx.globalCompositeOperation = 'destination-out';
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = 44;
+      ctx.lineWidth = 48;
 
       if (lastPointRef.current) {
         ctx.beginPath();
@@ -245,15 +265,24 @@ export function CountdownScratchCard() {
         ctx.stroke();
       } else {
         ctx.beginPath();
-        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
 
       lastPointRef.current = { x, y };
       spawnSparks(x, y);
+
+      strokeTickRef.current += 1;
+      if (strokeTickRef.current % 10 === 0) {
+        const pct = computeClearedRatio();
+        setScratchPercent(pct);
+        if (pct >= 45) {
+          setIsRevealed(true);
+        }
+      }
     },
-    [spawnSparks]
+    [spawnSparks, computeClearedRatio]
   );
 
   const finishStroke = useCallback(() => {
@@ -262,51 +291,45 @@ export function CountdownScratchCard() {
     lastPointRef.current = null;
     const pct = computeClearedRatio();
     setScratchPercent(pct);
-    if (pct >= 48) {
+    if (pct >= 45) {
       setIsRevealed(true);
     }
   }, [computeClearedRatio]);
 
-  // Native non-passive touch listeners so mobile & WhatsApp browsers never swallow finger scratches
+  // Prevent scroll on mobile/WhatsApp browser while actively touching the scratch canvas
   useEffect(() => {
     const canvas = foilCanvasRef.current;
     if (!canvas) return;
 
-    const handleTouchStart = (e: TouchEvent) => {
-      if (isRevealedRef.current || e.touches.length === 0) return;
-      e.preventDefault();
-      isDrawingRef.current = true;
-      lastPointRef.current = null;
-      scratchAt(e.touches[0].clientX, e.touches[0].clientY);
+    const preventTouchScroll = (e: TouchEvent) => {
+      if (!isRevealedRef.current) {
+        e.preventDefault();
+      }
     };
 
-    const handleTouchMove = (e: TouchEvent) => {
-      if (!isDrawingRef.current || isRevealedRef.current || e.touches.length === 0) return;
-      e.preventDefault();
-      scratchAt(e.touches[0].clientX, e.touches[0].clientY);
-    };
-
-    const handleTouchEnd = () => {
+    const handleWindowPointerUp = () => {
       finishStroke();
     };
 
-    canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
-    canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
-    canvas.addEventListener('touchend', handleTouchEnd);
-    canvas.addEventListener('touchcancel', handleTouchEnd);
+    canvas.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    window.addEventListener('pointerup', handleWindowPointerUp);
+    window.addEventListener('pointercancel', handleWindowPointerUp);
 
     return () => {
-      canvas.removeEventListener('touchstart', handleTouchStart);
-      canvas.removeEventListener('touchmove', handleTouchMove);
-      canvas.removeEventListener('touchend', handleTouchEnd);
-      canvas.removeEventListener('touchcancel', handleTouchEnd);
+      canvas.removeEventListener('touchmove', preventTouchScroll);
+      window.removeEventListener('pointerup', handleWindowPointerUp);
+      window.removeEventListener('pointercancel', handleWindowPointerUp);
     };
-  }, [scratchAt, finishStroke]);
+  }, [finishStroke]);
 
   const handleReset = () => {
+    hasScratchedRef.current = false;
+    isDrawingRef.current = false;
+    lastPointRef.current = null;
+    strokeTickRef.current = 0;
     setIsRevealed(false);
     setScratchPercent(0);
-    window.setTimeout(() => paintFoil(), 30);
+    window.setTimeout(() => paintFoil(true), 30);
   };
 
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -314,9 +337,8 @@ export function CountdownScratchCard() {
   return (
     <section
       id="countdown"
-      className="relative overflow-hidden bg-gradient-to-b from-[#F4ECE0] via-[#FBF5EA] to-[#F5EAD9] py-20 sm:py-28 px-4 sm:px-6"
+      className="relative overflow-hidden bg-gradient-to-b from-[#F4ECE0] via-[#FBF5EA] to-[#F5EAD9] py-16 sm:py-28 px-4 sm:px-6"
     >
-      {/* Warm ambient golden radiance */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -328,9 +350,9 @@ export function CountdownScratchCard() {
 
       <div className="relative z-10 mx-auto max-w-4xl text-center">
         <motion.div
-          initial={{ opacity: 0, y: 26 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         >
           <p className="text-xs uppercase tracking-[0.28em] text-[#9E1B24] font-semibold">
@@ -346,33 +368,33 @@ export function CountdownScratchCard() {
 
         {/* Ornamental Bengali Lotus-Inspired Scratch Card */}
         <motion.div
-          initial={{ opacity: 0, y: 32, scale: 0.97 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.25 }}
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto mt-10 max-w-2xl rounded-[32px] border-2 border-[#B88A3B] bg-gradient-to-b from-[#FFFDF8] to-[#F9EFE0] p-4 sm:p-8 shadow-[0_26px_70px_rgba(90,15,22,0.14)]"
+          className="relative mx-auto mt-8 sm:mt-10 max-w-2xl rounded-[28px] sm:rounded-[32px] border-2 border-[#B88A3B] bg-gradient-to-b from-[#FFFDF8] to-[#F9EFE0] p-3.5 sm:p-8 shadow-[0_26px_70px_rgba(90,15,22,0.14)]"
         >
           <div className="mb-4 flex items-center justify-center gap-3">
-            <ShankhaMotif className="h-6 w-6 text-[#9E1B24]/85" />
+            <ShankhaMotif className="h-5 w-5 sm:h-6 sm:w-6 text-[#9E1B24]/85" />
             <WeddingLogo
               sizeClass="h-14 w-14"
               className="border border-[#B88A3B]/60 p-1 shadow-sm"
             />
-            <ShankhaMotif className="h-6 w-6 -scale-x-100 text-[#9E1B24]/85" />
+            <ShankhaMotif className="h-5 w-5 sm:h-6 sm:w-6 -scale-x-100 text-[#9E1B24]/85" />
           </div>
 
-          <AlponaCorner className="pointer-events-none absolute top-3 left-3 h-10 w-10 text-[#9E1B24]/35" />
-          <AlponaCorner className="pointer-events-none absolute top-3 right-3 h-10 w-10 rotate-90 text-[#9E1B24]/35" />
-          <AlponaCorner className="pointer-events-none absolute bottom-3 left-3 h-10 w-10 -rotate-90 text-[#9E1B24]/35" />
-          <AlponaCorner className="pointer-events-none absolute bottom-3 right-3 h-10 w-10 rotate-180 text-[#9E1B24]/35" />
+          <AlponaCorner className="pointer-events-none absolute top-3 left-3 h-8 w-8 sm:h-10 sm:w-10 text-[#9E1B24]/35" />
+          <AlponaCorner className="pointer-events-none absolute top-3 right-3 h-8 w-8 sm:h-10 sm:w-10 rotate-90 text-[#9E1B24]/35" />
+          <AlponaCorner className="pointer-events-none absolute bottom-3 left-3 h-8 w-8 sm:h-10 sm:w-10 -rotate-90 text-[#9E1B24]/35" />
+          <AlponaCorner className="pointer-events-none absolute bottom-3 right-3 h-8 w-8 sm:h-10 sm:w-10 rotate-180 text-[#9E1B24]/35" />
 
           {/* Interactive Scratch Canvas + Countdown */}
           <div
             ref={containerRef}
-            className="relative overflow-hidden rounded-2xl border border-[#9E1B24]/35 bg-[#FFFDF9] px-4 py-10 sm:px-8 sm:py-12 select-none"
+            className="relative overflow-hidden rounded-2xl border border-[#9E1B24]/35 bg-[#FFFDF9] px-2.5 py-9 sm:px-8 sm:py-12 select-none"
           >
             <div className="relative z-0 flex flex-col items-center justify-center">
-              <p className="text-xs uppercase tracking-[0.24em] text-[#9E1B24] font-semibold">
+              <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#9E1B24] font-semibold">
                 12 December 2026 · Wedding Day
               </p>
 
@@ -383,7 +405,7 @@ export function CountdownScratchCard() {
                   </p>
                 </div>
               ) : (
-                <div className="mt-6 grid w-full max-w-lg grid-cols-4 gap-2 sm:gap-4">
+                <div className="mt-5 grid w-full max-w-lg grid-cols-4 gap-1.5 sm:gap-4">
                   {[
                     { label: 'Days', value: pad(timeLeft.days) },
                     { label: 'Hours', value: pad(timeLeft.hours) },
@@ -392,12 +414,12 @@ export function CountdownScratchCard() {
                   ].map((unit) => (
                     <div
                       key={unit.label}
-                      className="flex flex-col items-center rounded-xl border border-[#B88A3B]/45 bg-[#FBF6EB] py-3.5 sm:py-4 px-1.5 shadow-inner"
+                      className="flex flex-col items-center rounded-xl border border-[#B88A3B]/45 bg-[#FBF6EB] py-3 sm:py-4 px-1 shadow-inner"
                     >
-                      <span className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-[#9E1B24] tabular-nums leading-none">
+                      <span className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-[#9E1B24] tabular-nums leading-none">
                         {unit.value}
                       </span>
-                      <span className="mt-2 text-[10px] sm:text-xs uppercase tracking-[0.16em] text-[#5D473A] font-semibold">
+                      <span className="mt-2 text-[9px] sm:text-xs uppercase tracking-[0.12em] sm:tracking-[0.16em] text-[#5D473A] font-semibold">
                         {unit.label}
                       </span>
                     </div>
@@ -409,18 +431,23 @@ export function CountdownScratchCard() {
             {/* Antique Gold Scratch Canvas */}
             <canvas
               ref={foilCanvasRef}
-              onMouseDown={(e) => {
+              onPointerDown={(e) => {
                 if (isRevealed) return;
+                try {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                } catch {
+                  // Ignore if pointer capture is unsupported
+                }
                 isDrawingRef.current = true;
                 lastPointRef.current = null;
                 scratchAt(e.clientX, e.clientY);
               }}
-              onMouseMove={(e) => {
+              onPointerMove={(e) => {
                 if (!isDrawingRef.current || isRevealed) return;
                 scratchAt(e.clientX, e.clientY);
               }}
-              onMouseUp={finishStroke}
-              onMouseLeave={finishStroke}
+              onPointerUp={finishStroke}
+              onPointerCancel={finishStroke}
               className={`absolute inset-0 z-10 h-full w-full cursor-grab active:cursor-grabbing transition-opacity duration-700 ${
                 isRevealed ? 'pointer-events-none opacity-0' : 'opacity-100'
               }`}
@@ -469,7 +496,7 @@ export function CountdownScratchCard() {
           </div>
         </motion.div>
 
-        <div className="mt-14 flex justify-center">
+        <div className="mt-12 flex justify-center">
           <AlponaDivider className="h-9 w-56 sm:w-72 text-[#B88A3B]/80" />
         </div>
       </div>

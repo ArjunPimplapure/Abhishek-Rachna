@@ -27,6 +27,12 @@ export interface WeddingVenue {
   imageAlt: string;
 }
 
+export interface RsvpContact {
+  display: string;
+  telHref: string;
+  whatsappHref: string;
+}
+
 export const WEDDING_DATA = {
   religiousHeading: '।। শ্রীশ্রী প্রজাপতয়ে নমঃ ।।',
   doorCaptionBengali: 'একটি শুভ পরিণয়ের আমন্ত্রণ',
@@ -73,7 +79,7 @@ export const WEDDING_DATA = {
           'An illuminated evening of music, joyous dance, and festive melodies beneath warm heritage lights.',
         motif: 'sangeet',
         image: WEDDING_ASSETS.functions.sangeetCeremony,
-        imageAlt: 'Royal burgundy drapes, golden fairy lights, sitar and tabla on Sangeet stage',
+        imageAlt: 'Sangeet ceremony celebration artwork',
         accentClass: 'text-[#5A0F16]',
         surfaceClass: 'bg-[#FBF3EA]',
         borderClass: 'border-[#9E1B24]/35',
@@ -94,7 +100,7 @@ export const WEDDING_DATA = {
           'Auspicious turmeric blessings adorned with golden marigolds, yellow-and-white alpana, and morning warmth.',
         motif: 'haldi',
         image: WEDDING_ASSETS.functions.haldiCeremony,
-        imageAlt: 'Sunlit Haldi courtyard with brass urli bowl of turmeric, marigold garlands, and white alpana',
+        imageAlt: 'Haldi ceremony celebration artwork',
         accentClass: 'text-[#8F5B00]',
         surfaceClass: 'bg-[#FDF7E3]',
         borderClass: 'border-[#C99A2E]/45',
@@ -124,7 +130,7 @@ export const WEDDING_DATA = {
           'An evening of fine traditional hospitality, floral elegance, and warm blessings shared over dinner.',
         motif: 'dinner',
         image: WEDDING_ASSETS.functions.receptionDinner,
-        imageAlt: 'Candlelit wedding banquet table with burgundy linen, brass candelabras, and red roses',
+        imageAlt: 'Reception dinner celebration artwork',
         accentClass: 'text-[#5A0F16]',
         surfaceClass: 'bg-[#F9EFE8]',
         borderClass: 'border-[#5A0F16]/35',
@@ -139,7 +145,7 @@ export const WEDDING_DATA = {
           'Sacred Vedic hymns, Shankha resonance, and seven eternal vows around the auspicious ceremonial fire.',
         motif: 'phere',
         image: WEDDING_ASSETS.functions.weddingPhere,
-        imageAlt: 'Sacred Bengali wedding havan fire beneath floral mandap with hibiscus, jasmine, and shankha',
+        imageAlt: 'Sacred Bengali wedding phere ceremony artwork',
         accentClass: 'text-[#9E1B24]',
         surfaceClass: 'bg-[#FFF9F4]',
         borderClass: 'border-[#9E1B24]/45',
@@ -179,35 +185,27 @@ export const WEDDING_DATA = {
       imageAlt: 'Evening reception lawn with chandeliers and floral canopies representing Ram Mangalam Lawn',
     },
   ] as WeddingVenue[],
-  complimentsElders: [
-    'Smt. Jyotsana Mandal',
-    'Smt. Mohini & Ashok Mandal',
-    'Smt. Kalpana & Pulkesh Maity',
-    'Smt. Tanushree & Tapan Pattanayak',
-    'Smt. Sayantika & Swapan Pattanayak',
-    'Smt. Laxmi & Rajkumar Mandal',
-    'Smt. Sukanya & Devkumar Mandal',
-    'Smt. Rajkumari & Tapash Paul',
-    'Smt. Vinita & Arup Halder',
-  ],
-  complimentsYounger: [
-    'Aniket',
-    'Pradeep',
-    'Shreyashi',
-    'Vansh',
-    'Samarth',
-    'Devansh',
-    'Avik',
-    'Arvi',
-    'Kavyanash',
-  ],
   rsvp: {
     heading: 'FOR YOUR KIND CONFIRMATION',
     subtitle: 'We would be delighted by your presence and blessings on our special occasion.',
-    contactName: 'ABHISHEK MAITY',
-    phoneDisplay: '+91-62622 24721',
-    telHref: 'tel:+916262224721',
-    whatsappHref: 'https://wa.me/916262224721',
+    hosts: ['Shri Ashok Mandal', 'Shri Rampad Maity'],
+    contacts: [
+      {
+        display: '+91 98279 13433',
+        telHref: 'tel:+919827913433',
+        whatsappHref: 'https://wa.me/919827913433',
+      },
+      {
+        display: '+91 81037 43111',
+        telHref: 'tel:+918103743111',
+        whatsappHref: 'https://wa.me/918103743111',
+      },
+      {
+        display: '+91 98271 96538',
+        telHref: 'tel:+919827196538',
+        whatsappHref: 'https://wa.me/919827196538',
+      },
+    ] as RsvpContact[],
   },
   closing: {
     message: 'Your presence and blessings will make our celebrations even more memorable.',

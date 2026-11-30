@@ -44,7 +44,7 @@ export function HeroInvitation() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="font-bengali text-2xl sm:text-3xl md:text-[32px] font-semibold tracking-wide text-[#F7DC91] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
+          className="font-bengali text-[clamp(1.25rem,4.5vw,2rem)] font-semibold tracking-wide text-[#F7DC91] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
         >
           {WEDDING_DATA.religiousHeading}
         </motion.p>
@@ -54,10 +54,10 @@ export function HeroInvitation() {
           initial={{ opacity: 0, scale: 0.88 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="my-7 flex justify-center"
+          className="my-6 sm:my-7 flex justify-center"
         >
           <div className="rounded-full border-2 border-[#E5C168]/65 bg-[#FEFDFD] p-1.5 shadow-[0_16px_45px_rgba(0,0,0,0.38)]">
-            <WeddingLogo sizeClass="h-28 w-28 sm:h-36 sm:w-36" />
+            <WeddingLogo sizeClass="h-24 w-24 sm:h-36 sm:w-36" />
           </div>
         </motion.div>
 
@@ -67,7 +67,7 @@ export function HeroInvitation() {
           transition={{ duration: 0.7, delay: 0.25 }}
           className="flex justify-center"
         >
-          <AlponaDivider className="h-9 w-56 sm:w-72 text-[#E8C987]" />
+          <AlponaDivider className="h-8 sm:h-9 w-48 sm:w-72 text-[#E8C987]" />
         </motion.div>
 
         {/* Introduction Copy */}
@@ -75,13 +75,13 @@ export function HeroInvitation() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.32 }}
-          className="mx-auto mt-6 max-w-2xl font-display text-xl sm:text-2xl md:text-[26px] italic leading-relaxed text-[#FFF7E8]"
+          className="mx-auto mt-5 sm:mt-6 max-w-2xl font-display text-lg sm:text-2xl md:text-[26px] italic leading-relaxed text-[#FFF7E8]"
         >
           {WEDDING_DATA.introduction}
         </motion.p>
 
         {/* Luminous Royal Couple Showcase — Scroll-Triggered Flow */}
-        <div className="mx-auto mt-12 max-w-3xl rounded-3xl border border-[#D4AF37]/45 bg-gradient-to-b from-[#FFFDF9]/96 via-[#FBF5EA]/96 to-[#F5E9D6]/96 px-6 py-10 sm:px-12 sm:py-14 text-[#231815] shadow-[0_30px_80px_rgba(32,6,6,0.35)]">
+        <div className="mx-auto mt-10 sm:mt-12 max-w-3xl rounded-3xl border border-[#D4AF37]/45 bg-gradient-to-b from-[#FFFDF9]/96 via-[#FBF5EA]/96 to-[#F5E9D6]/96 px-4 py-8 sm:px-12 sm:py-14 text-[#231815] shadow-[0_30px_80px_rgba(32,6,6,0.35)]">
           {/* GROOM — Prominent Groom's Family Invitation */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -89,10 +89,10 @@ export function HeroInvitation() {
             viewport={{ once: true, amount: 0.35 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="text-xs uppercase tracking-[0.28em] text-[#9E1B24] font-semibold">
+            <p className="text-[11px] sm:text-xs uppercase tracking-[0.24em] sm:tracking-[0.28em] text-[#9E1B24] font-semibold">
               The Groom · Maity Family
             </p>
-            <h1 className="mt-2 font-display text-4xl sm:text-5xl md:text-[60px] font-semibold tracking-wide text-[#5A0F16] uppercase leading-tight [text-wrap:balance]">
+            <h1 className="mt-2 font-display text-[clamp(2.1rem,7.2vw,3.75rem)] font-semibold tracking-wide text-[#5A0F16] uppercase leading-tight [text-wrap:balance]">
               {WEDDING_DATA.groom.name}
             </h1>
             <p className="mt-3 text-sm sm:text-base font-medium text-[#362620]">
@@ -109,17 +109,17 @@ export function HeroInvitation() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.7 }}
-            className="my-8 flex items-center justify-center gap-4"
+            className="my-7 sm:my-8 flex items-center justify-center gap-3 sm:gap-4"
           >
-            <span className="h-px w-16 sm:w-28 bg-gradient-to-r from-transparent to-[#B88A3B]" />
-            <div className="flex items-center gap-2.5">
+            <span className="h-px w-12 sm:w-28 bg-gradient-to-r from-transparent to-[#B88A3B]" />
+            <div className="flex items-center gap-2 sm:gap-2.5">
               <ShankhaMotif className="h-5 w-5 text-[#B88A3B]" />
-              <span className="font-display text-3xl sm:text-4xl italic text-[#9E1B24]">
+              <span className="font-display text-2xl sm:text-4xl italic text-[#9E1B24]">
                 weds
               </span>
               <ShankhaMotif className="h-5 w-5 -scale-x-100 text-[#B88A3B]" />
             </div>
-            <span className="h-px w-16 sm:w-28 bg-gradient-to-l from-transparent to-[#B88A3B]" />
+            <span className="h-px w-12 sm:w-28 bg-gradient-to-l from-transparent to-[#B88A3B]" />
           </motion.div>
 
           {/* BRIDE */}
@@ -129,10 +129,10 @@ export function HeroInvitation() {
             viewport={{ once: true, amount: 0.35 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="text-xs uppercase tracking-[0.28em] text-[#8F6520] font-semibold">
+            <p className="text-[11px] sm:text-xs uppercase tracking-[0.24em] sm:tracking-[0.28em] text-[#8F6520] font-semibold">
               The Bride · Sarkar Family
             </p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl md:text-[48px] font-semibold tracking-wide text-[#7B1821] uppercase leading-tight [text-wrap:balance]">
+            <h2 className="mt-2 font-display text-[clamp(1.85rem,6.2vw,3rem)] font-semibold tracking-wide text-[#7B1821] uppercase leading-tight [text-wrap:balance]">
               {WEDDING_DATA.bride.name}
             </h2>
             <p className="mt-3 text-sm sm:text-base font-medium text-[#362620]">

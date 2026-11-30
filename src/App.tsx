@@ -13,7 +13,6 @@ import { CountdownScratchCard } from './components/CountdownScratchCard';
 import { CelebrationsSection } from './components/CelebrationsSection';
 import { GrandReceptionSection } from './components/GrandReceptionSection';
 import { VenuesSection } from './components/VenuesSection';
-import { FamilyComplimentsSection } from './components/FamilyComplimentsSection';
 import { RsvpSection } from './components/RsvpSection';
 import { ClosingSection } from './components/ClosingSection';
 
@@ -77,12 +76,12 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#FBF7F0] text-[#231815]">
+      <div className="min-h-screen w-full overflow-x-hidden bg-[#FBF7F0] text-[#231815]">
         {/*
           ====================================================================
           BACKGROUND WEDDING MUSIC ELEMENT
-          Replace the wedding song by placing your MP3 file in:
-            public/audio/wedding-song.mp3
+          Replace the wedding song by placing your audio file in:
+            public/audio/wedding-song.wav  (or .mp3)
           and updating `audioSrc` in `src/config/weddingAssets.ts`.
           ====================================================================
         */}
@@ -109,6 +108,7 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.9, ease: 'easeOut' }}
+            className="w-full overflow-x-hidden"
           >
             <NavigationBar
               onReplayDoor={handleReplayDoor}
@@ -122,7 +122,6 @@ export default function App() {
               <CelebrationsSection />
               <GrandReceptionSection />
               <VenuesSection />
-              <FamilyComplimentsSection />
               <RsvpSection />
             </main>
 

@@ -30,56 +30,61 @@ function EventCard({ event, index }: { event: WeddingEvent; index: number }) {
     <motion.article
       initial={{ opacity: 0, y: 28, scale: 0.98 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.18 }}
+      viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.7, delay: (index % 2) * 0.1, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -4 }}
       className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border ${event.borderClass} ${event.surfaceClass} shadow-[0_14px_38px_rgba(90,15,22,0.09)] transition-shadow duration-200 hover:shadow-[0_20px_46px_rgba(90,15,22,0.15)]`}
     >
       <div>
-        {/* Function Editorial Photograph */}
-        <div className="relative h-52 sm:h-60 w-full overflow-hidden bg-[#EFE3D0]">
+        {/* Function Artwork Frame — object-contain inside ambient blurred frame so portrait, square & landscape images fit completely */}
+        <div className="relative flex h-64 sm:h-72 w-full items-center justify-center overflow-hidden bg-[#F5ECDE] p-3">
           {!imgFailed ? (
-            <img
-              src={event.image}
-              alt={event.imageAlt}
-              referrerPolicy="no-referrer"
-              onError={() => setImgFailed(true)}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
+            <>
+              <img
+                src={event.image}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-28 blur-xl"
+              />
+              <img
+                src={event.image}
+                alt={event.imageAlt}
+                referrerPolicy="no-referrer"
+                onError={() => setImgFailed(true)}
+                className="relative z-10 h-full w-full rounded-lg object-contain drop-shadow-[0_8px_20px_rgba(58,20,12,0.18)] transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            </>
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#F4ECE0] to-[#E6D9C7]">
               <EventArtwork motif={event.motif} />
             </div>
           )}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#220906]/55 via-transparent to-transparent"
-          />
-          <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-            <span className="font-display text-2xl sm:text-[28px] font-bold tracking-wide text-[#FFFDF8] drop-shadow-[0_2px_6px_rgba(0,0,0,0.75)] tabular-nums">
-              {event.time}
-            </span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E5C168]/70 bg-[#FFFDF9]/95 shadow-md">
+        </div>
+
+        <div className="p-5 sm:p-7">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#7A5E52] font-semibold">
+                {event.themeLabel}
+              </p>
+              <h4 className="mt-1.5 font-display text-2xl sm:text-[30px] font-semibold uppercase tracking-wide text-[#2A1915]">
+                {event.name}
+              </h4>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#B88A3B]/55 bg-[#FFFDF9] shadow-sm">
               <EventArtwork motif={event.motif} />
             </div>
           </div>
-        </div>
 
-        <div className="p-6 sm:p-7">
-          <p className="text-xs uppercase tracking-[0.2em] text-[#7A5E52] font-semibold">
-            {event.themeLabel}
-          </p>
-          <h4 className="mt-1.5 font-display text-2xl sm:text-[30px] font-semibold uppercase tracking-wide text-[#2A1915]">
-            {event.name}
-          </h4>
           <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#523E36]">
             {event.description}
           </p>
         </div>
       </div>
 
-      <div className="mx-6 mb-5 flex items-center justify-between border-t border-[#B88A3B]/25 pt-3.5 sm:mx-7 sm:mb-6">
-        <span className={`font-display text-xl font-semibold tabular-nums ${event.accentClass}`}>
+      <div className="mx-5 mb-5 flex items-center justify-between border-t border-[#B88A3B]/25 pt-3.5 sm:mx-7 sm:mb-6">
+        <span className={`font-display text-2xl font-semibold tabular-nums ${event.accentClass}`}>
           {event.time}
         </span>
         <ShankhaMotif className="h-5 w-5 text-[#B88A3B]/75" />
@@ -101,14 +106,14 @@ export function CelebrationsSection() {
   return (
     <section
       id="celebrations"
-      className="relative py-20 sm:py-28 px-4 sm:px-6 paper-texture"
+      className="relative py-16 sm:py-28 px-4 sm:px-6 paper-texture"
     >
       <div className="mx-auto max-w-5xl">
         {/* Section Intro */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.75 }}
           className="text-center"
         >
@@ -124,11 +129,11 @@ export function CelebrationsSection() {
         </motion.div>
 
         {/* DAY 1 — 12 DECEMBER 2026 */}
-        <div className="mt-14">
+        <div className="mt-12 sm:mt-14">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.7 }}
             className="flex flex-col sm:flex-row sm:items-end sm:justify-between border-b border-[#B88A3B]/35 pb-4"
           >
@@ -158,7 +163,7 @@ export function CelebrationsSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.8 }}
-          className="my-16 grid grid-cols-1 md:grid-cols-12 gap-6 items-center rounded-2xl border border-[#B88A3B]/45 bg-gradient-to-r from-[#FFFDF9] to-[#FBF3E4] p-5 sm:p-7 shadow-[0_14px_38px_rgba(90,15,22,0.07)]"
+          className="my-14 sm:my-16 grid grid-cols-1 md:grid-cols-12 gap-6 items-center rounded-2xl border border-[#B88A3B]/45 bg-gradient-to-r from-[#FFFDF9] to-[#FBF3E4] p-5 sm:p-7 shadow-[0_14px_38px_rgba(90,15,22,0.07)]"
         >
           <div className="md:col-span-5 overflow-hidden rounded-xl border border-[#B88A3B]/35 bg-[#F4ECE0]">
             {!alponaImgFailed ? (
@@ -194,7 +199,7 @@ export function CelebrationsSection() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.7 }}
             className="flex flex-col sm:flex-row sm:items-end sm:justify-between border-b border-[#B88A3B]/35 pb-4"
           >
