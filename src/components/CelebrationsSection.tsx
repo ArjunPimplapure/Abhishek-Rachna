@@ -23,52 +23,60 @@ function EventArtwork({ motif }: { motif: WeddingEvent['motif'] }) {
   }
 }
 
+function getImageFrameClasses(motif: WeddingEvent['motif']): string {
+  switch (motif) {
+    case 'sangeet':
+      return 'aspect-[3/4] sm:aspect-auto sm:h-96 object-cover object-[50%_16%]';
+    case 'dinner':
+    case 'phere':
+      return 'aspect-[3/4] sm:aspect-auto sm:h-92 object-cover object-center';
+    case 'haldi':
+      return 'aspect-square sm:aspect-auto sm:h-80 object-cover object-center';
+    case 'marigold':
+    case 'baarat':
+    default:
+      return 'aspect-[4/3] sm:aspect-auto sm:h-72 object-cover object-center';
+  }
+}
+
 function EventCard({ event, index }: { event: WeddingEvent; index: number }) {
   const [imgFailed, setImgFailed] = useState(false);
+  const frameClasses = getImageFrameClasses(event.motif);
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 28, scale: 0.98 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.7, delay: (index % 2) * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -4 }}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border ${event.borderClass} ${event.surfaceClass} shadow-[0_14px_38px_rgba(90,15,22,0.09)] transition-shadow duration-200 hover:shadow-[0_20px_46px_rgba(90,15,22,0.15)]`}
+      transition={{ duration: 0.7, delay: (index % 2) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      className={`group flex flex-col sm:flex-row overflow-hidden rounded-2xl border ${event.borderClass} ${event.surfaceClass} shadow-[0_14px_38px_rgba(90,15,22,0.09)] transition-shadow duration-200 hover:shadow-[0_20px_46px_rgba(90,15,22,0.14)]`}
     >
-      <div>
-        {/* Function Artwork Frame — object-contain inside ambient blurred frame so portrait, square & landscape images fit completely */}
-        <div className="relative flex h-64 sm:h-72 w-full items-center justify-center overflow-hidden bg-[#F5ECDE] p-3">
-          {!imgFailed ? (
-            <>
-              <img
-                src={event.image}
-                alt=""
-                aria-hidden="true"
-                referrerPolicy="no-referrer"
-                className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-28 blur-xl"
-              />
-              <img
-                src={event.image}
-                alt={event.imageAlt}
-                referrerPolicy="no-referrer"
-                onError={() => setImgFailed(true)}
-                className="relative z-10 h-full w-full rounded-lg object-contain drop-shadow-[0_8px_20px_rgba(58,20,12,0.18)] transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-            </>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#F4ECE0] to-[#E6D9C7]">
-              <EventArtwork motif={event.motif} />
-            </div>
-          )}
-        </div>
+      {/* Full-bleed matched-proportion function image */}
+      <div className="relative w-full sm:w-72 md:w-80 shrink-0 overflow-hidden bg-[#EFE3D0]">
+        {!imgFailed ? (
+          <img
+            src={event.image}
+            alt={event.imageAlt}
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className={`block w-full transition-transform duration-700 group-hover:scale-[1.03] ${frameClasses}`}
+          />
+        ) : (
+          <div className="flex h-64 sm:h-full w-full items-center justify-center bg-gradient-to-br from-[#F4ECE0] to-[#E6D9C7]">
+            <EventArtwork motif={event.motif} />
+          </div>
+        )}
+      </div>
 
-        <div className="p-5 sm:p-7">
+      {/* Ceremony Details */}
+      <div className="flex flex-1 flex-col justify-between p-5 sm:p-8">
+        <div>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-[0.2em] text-[#7A5E52] font-semibold">
                 {event.themeLabel}
               </p>
-              <h4 className="mt-1.5 font-display text-2xl sm:text-[30px] font-semibold uppercase tracking-wide text-[#2A1915]">
+              <h4 className="mt-1.5 font-display text-2xl sm:text-3xl md:text-[34px] font-semibold uppercase tracking-wide text-[#2A1915]">
                 {event.name}
               </h4>
             </div>
@@ -77,17 +85,17 @@ function EventCard({ event, index }: { event: WeddingEvent; index: number }) {
             </div>
           </div>
 
-          <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#523E36]">
+          <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#523E36]">
             {event.description}
           </p>
         </div>
-      </div>
 
-      <div className="mx-5 mb-5 flex items-center justify-between border-t border-[#B88A3B]/25 pt-3.5 sm:mx-7 sm:mb-6">
-        <span className={`font-display text-2xl font-semibold tabular-nums ${event.accentClass}`}>
-          {event.time}
-        </span>
-        <ShankhaMotif className="h-5 w-5 text-[#B88A3B]/75" />
+        <div className="mt-6 flex items-center justify-between border-t border-[#B88A3B]/25 pt-4">
+          <span className={`font-display text-2xl sm:text-3xl font-semibold tabular-nums ${event.accentClass}`}>
+            {event.time}
+          </span>
+          <ShankhaMotif className="h-5 w-5 text-[#B88A3B]/75" />
+        </div>
       </div>
     </motion.article>
   );
@@ -108,7 +116,7 @@ export function CelebrationsSection() {
       id="celebrations"
       className="relative py-16 sm:py-28 px-4 sm:px-6 paper-texture"
     >
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-4xl">
         {/* Section Intro */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -150,7 +158,7 @@ export function CelebrationsSection() {
             </p>
           </motion.div>
 
-          <div className="mt-7 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="mt-7 space-y-6">
             {WEDDING_DATA.dayOne.events.map((event, idx) => (
               <EventCard key={event.id} event={event} index={idx} />
             ))}
@@ -225,7 +233,7 @@ export function CelebrationsSection() {
               </span>
               <span className="h-px flex-1 bg-[#B88A3B]/25" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-6">
               {morningRituals.map((event, idx) => (
                 <EventCard key={event.id} event={event} index={idx} />
               ))}
@@ -241,7 +249,7 @@ export function CelebrationsSection() {
               </span>
               <span className="h-px flex-1 bg-[#B88A3B]/25" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-6">
               {eveningCelebrations.map((event, idx) => (
                 <EventCard key={event.id} event={event} index={idx} />
               ))}
