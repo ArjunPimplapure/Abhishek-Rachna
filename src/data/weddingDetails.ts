@@ -49,7 +49,7 @@ export const WEDDING_DATA = {
     parents: 'D/o Smt. Minti & Shri Rabindranath Sarkar',
     grandparents: 'Grand Daughter of Late Smt. Gouri Bala & Lt. Shri Rasik Lal Sarkar',
   },
-  countdownTargetIso: '2026-12-12T00:00:00+05:30',
+  countdownTargetIso: '2026-12-13T00:00:00+05:30',
   dayOne: {
     date: '12 DECEMBER 2026',
     subtitle: 'An Evening of Togetherness & Celebration',

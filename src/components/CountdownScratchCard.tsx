@@ -395,7 +395,7 @@ export function CountdownScratchCard() {
           >
             <div className="relative z-0 flex flex-col items-center justify-center">
               <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#9E1B24] font-semibold">
-                12 December 2026 · Wedding Day
+                13 December 2026 · Wedding Day
               </p>
 
               {timeLeft.isPast ? (
